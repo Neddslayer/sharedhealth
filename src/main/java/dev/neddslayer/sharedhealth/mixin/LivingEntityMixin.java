@@ -24,13 +24,13 @@ public abstract class LivingEntityMixin extends Entity {
     }
 
     @Inject(method = "heal", at=@At("HEAD"))
-    public void healListener(float amount, CallbackInfo ci) {
+    public void healListener(final float heal, CallbackInfo ci) {
         if ((LivingEntity) (Object) this instanceof ServerPlayer player && this.isAlive()) {
             float currentHealth = player.getHealth();
             SharedHealthComponent component = SHARED_HEALTH.get(player.level().getScoreboard());
             float knownHealth = component.getHealth();
             if (currentHealth == knownHealth) {
-                component.setHealth(knownHealth + amount);
+                component.setHealth(knownHealth + heal);
             }
         }
     }

@@ -27,7 +27,7 @@ public abstract class ServerPlayerEntityMixin extends Player {
     }
 
     @Inject(method = "hurtServer", at = @At("RETURN"))
-    public void damageListener(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    public void damageListener(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
 		// ensure that damage is only taken if the damage listener is handled; you shouldn't be able to punch invulnerable players, etc.
 		if (cir.getReturnValue() && this.isAlive()) {
 			float currentHealth = this.getHealth();
@@ -41,7 +41,7 @@ public abstract class ServerPlayerEntityMixin extends Player {
     }
 
     @Inject(method = "die", at = @At("TAIL"))
-    public void killEveryoneOnDeath(DamageSource damageSource, CallbackInfo ci) {
+    public void killEveryoneOnDeath(DamageSource source, CallbackInfo ci) {
         this.level().getServer().getPlayerList().getPlayers().forEach(p -> p.kill(this.level()));
         SHARED_HEALTH.get(this.level().getScoreboard()).setHealth(20.0f);
         SHARED_HUNGER.get(this.level().getScoreboard()).setHunger(20);

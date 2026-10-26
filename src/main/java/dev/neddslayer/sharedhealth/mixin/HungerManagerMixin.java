@@ -5,6 +5,7 @@ import dev.neddslayer.sharedhealth.components.SharedHungerComponent;
 import dev.neddslayer.sharedhealth.components.SharedSaturationComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.food.FoodData;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,13 +22,13 @@ public class HungerManagerMixin {
 	@Shadow private float saturationLevel;
 
     @Shadow
-    private float exhaustionLevel;
+    public float exhaustionLevel;
 
     @Shadow
     private int tickTimer;
 
     // hook into line 46
-	@Inject(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/food/FoodData;foodLevel:I", ordinal = 1, shift = At.Shift.BEFORE))
+	@Inject(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/food/FoodData;foodLevel:I", shift = At.Shift.BEFORE, opcode = Opcodes.PUTFIELD))
     public void decreaseHunger(ServerPlayer player, CallbackInfo ci) {
         if (!player.level().isClientSide()) {
             SharedHungerComponent component = SHARED_HUNGER.get(player.level().getScoreboard());
@@ -39,7 +40,7 @@ public class HungerManagerMixin {
     }
 
 	// hook into line 44
-	@Inject(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/food/FoodData;saturationLevel:F", ordinal = 0, shift = At.Shift.BEFORE))
+	@Inject(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/food/FoodData;saturationLevel:F", ordinal = 0, shift = At.Shift.BEFORE, opcode = Opcodes.GETFIELD))
 	public void decreaseSaturation(ServerPlayer player, CallbackInfo ci) {
 		if (!player.level().isClientSide()) {
 			SharedSaturationComponent component = SHARED_SATURATION.get(player.level().getScoreboard());

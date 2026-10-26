@@ -23,17 +23,17 @@ public abstract class SaturationStatusEffectMixin {
     public abstract String getDescriptionId();
 
     @Inject(method = "applyEffectTick", at = @At("HEAD"))
-	public void applyEffectToComponent(ServerLevel world, LivingEntity entity, int amplifier, CallbackInfoReturnable<Boolean> cir) {
-		if (!world.isClientSide() && entity instanceof Player playerEntity && Objects.equals(this.getDescriptionId(), "effect.minecraft.saturation")) {
-			SharedHungerComponent hungerComponent = SHARED_HUNGER.get(world.getScoreboard());
-			SharedSaturationComponent saturationComponent = SHARED_SATURATION.get(world.getScoreboard());
+	public void applyEffectToComponent(ServerLevel serverLevel, LivingEntity mob, int amplification, CallbackInfoReturnable<Boolean> cir) {
+		if (!serverLevel.isClientSide() && mob instanceof Player playerEntity && Objects.equals(this.getDescriptionId(), "effect.minecraft.saturation")) {
+			SharedHungerComponent hungerComponent = SHARED_HUNGER.get(serverLevel.getScoreboard());
+			SharedSaturationComponent saturationComponent = SHARED_SATURATION.get(serverLevel.getScoreboard());
 			int hunger = hungerComponent.getHunger();
 			float saturation = saturationComponent.getSaturation();
 			if (playerEntity.getFoodData().getFoodLevel() == hunger) {
-				hungerComponent.setHunger(Math.max(playerEntity.getFoodData().getFoodLevel() + amplifier + 1, 0));
+				hungerComponent.setHunger(Math.max(playerEntity.getFoodData().getFoodLevel() + amplification + 1, 0));
 			}
 			if (playerEntity.getFoodData().getSaturationLevel() == saturation) {
-				saturationComponent.setSaturation(Math.min(saturation + (float)(amplifier + 1) * 2.0F, (float)hungerComponent.getHunger()));
+				saturationComponent.setSaturation(Math.min(saturation + (float)(amplification + 1) * 2.0F, (float)hungerComponent.getHunger()));
 			}
 		}
 	}
